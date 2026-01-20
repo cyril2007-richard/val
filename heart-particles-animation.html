@@ -1,0 +1,622 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>To Divine</title>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;600&family=Cinzel:wght@500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-color: #262626;
+      --heart-color: #ff0000;
+      --gold: #d4af37;
+      --envelope-color: #f5f5f5;
+    }
+
+    body {
+      margin: 0;
+      height: 100vh;
+      background-color: var(--bg-color);
+      overflow: hidden;
+      font-family: 'Great Vibes', cursive;
+      font-style: italic;
+    }
+
+    /* --- INTRO / ENVELOPE STYLES --- */
+    #intro {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle at center, #3a3a3a, #1a1a1a); /* Vignette background */
+      display: flex;
+      flex-direction: column; /* Stack envelope and text */
+      justify-content: center;
+      align-items: center;
+      z-index: 100;
+      transition: opacity 1.5s ease;
+    }
+
+    .envelope-container {
+      cursor: pointer;
+      position: relative;
+      transition: transform 0.3s ease, opacity 0.5s ease;
+      animation: float 3s ease-in-out infinite; /* Floating animation */
+      opacity: 0.5; /* Dimmed until ready */
+      pointer-events: none; /* Disabled until ready */
+    }
+
+    #loading-text {
+      margin-top: 40px;
+      font-family: 'Montserrat', sans-serif;
+      color: #888;
+      font-size: 0.9rem;
+      letter-spacing: 2px;
+      text-transform: uppercase;
+      transition: color 0.5s ease;
+    }
+
+    .ready-text {
+      color: var(--gold) !important;
+      text-shadow: 0 0 10px rgba(212, 175, 55, 0.5);
+      animation: pulse 2s infinite;
+    }
+
+    @keyframes pulse {
+      0%, 100% { opacity: 0.6; }
+      50% { opacity: 1; }
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-15px); }
+    }
+
+    .envelope-container:hover {
+      animation-play-state: paused;
+      transform: scale(1.05) translateY(-5px);
+    }
+
+    .envelope {
+      width: 320px;
+      height: 220px;
+      background: linear-gradient(135deg, #fdfbf7, #e8e6e1); /* Paper texture feel */
+      position: relative;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.6);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border-radius: 5px;
+    }
+
+    /* The Flap */
+    .envelope::before {
+      content: '';
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-top: 130px solid #eceae4; /* Slightly darker flap */
+      transform-origin: top;
+      transition: transform 0.6s cubic-bezier(0.4, 0, 0.2, 1) 0.5s; /* Smooth open */
+      z-index: 3;
+      filter: drop-shadow(0 2px 3px rgba(0,0,0,0.1));
+    }
+
+    /* The bottom pocket visual */
+    .envelope::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      width: 0;
+      height: 0;
+      border-left: 160px solid transparent;
+      border-right: 160px solid transparent;
+      border-bottom: 120px solid #f7f5f0; /* Main pocket */
+      z-index: 2;
+      pointer-events: none;
+      width: 100%;
+      height: 100%;
+      box-sizing: border-box;
+      border: 0;
+      /* Re-creating the pocket shape with borders */
+      border-left: 160px solid #f7f5f0;
+      border-right: 160px solid #f7f5f0;
+      border-bottom: 110px solid #e0ded9; /* Inner shadow depth */
+      border-top: 110px solid transparent;
+      border-radius: 0 0 5px 5px;
+    }
+
+    /* Visual trick for the envelope folds - simplified and colored */
+    .fold-left, .fold-right {
+      position: absolute;
+      bottom: 0;
+      width: 0;
+      height: 0;
+      border-style: solid;
+      z-index: 2;
+    }
+    .fold-left {
+      left: 0;
+      border-width: 110px 0 110px 160px;
+      border-color: transparent transparent transparent #f2f0eb;
+      filter: drop-shadow(2px 0 3px rgba(0,0,0,0.05));
+    }
+    .fold-right {
+      right: 0;
+      border-width: 110px 160px 110px 0;
+      border-color: transparent #f2f0eb transparent transparent;
+      filter: drop-shadow(-2px 0 3px rgba(0,0,0,0.05));
+    }
+    
+    .wax-seal {
+      position: absolute;
+      top: 55%; /* Centered on the flap tip */
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 55px;
+      height: 55px;
+      background: radial-gradient(circle at 30% 30%, #ff4d4d, #8b0000);
+      border-radius: 50%;
+      box-shadow: 0 4px 8px rgba(0,0,0,0.4), inset 0 -2px 5px rgba(0,0,0,0.2);
+      z-index: 4;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-family: 'Cinzel', serif;
+      color: #ffd700; /* Gold text */
+      font-size: 28px;
+      border: 2px solid #800000;
+      text-shadow: 0 1px 1px rgba(0,0,0,0.5);
+    }
+    
+    /* Wax irregular shape effect */
+    .wax-seal::after {
+      content: '';
+      position: absolute;
+      top: -5px; left: -5px; right: -5px; bottom: -5px;
+      border-radius: 50%;
+      border: 4px dashed #9e0000;
+      opacity: 0.3;
+      box-shadow: 0 0 0 2px rgba(158, 0, 0, 0.2);
+    }
+
+    .recipient-name {
+      position: absolute;
+      top: 60%; /* Positioned on the envelope body */
+      width: 100%;
+      text-align: center;
+      font-family: 'Great Vibes', cursive; /* Matching the new font */
+      font-size: 2.5rem;
+      background: linear-gradient(45deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent; /* Gold Gradient Text */
+      z-index: 1; /* Behind the folds slightly so it looks printed? No, on top */
+      z-index: 5;
+      text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+      pointer-events: none;
+      transform: translateY(20px);
+    }
+
+    /* --- MAIN CONTENT STYLES --- */
+    #main-content {
+      opacity: 0;
+      transition: opacity 2s ease;
+      position: relative;
+      width: 100%;
+      height: 100%;
+      pointer-events: none; /* Enabled via JS later */
+    }
+
+    canvas {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      filter: drop-shadow(0 0 10px rgba(255, 105, 180, 0.4));
+    }
+
+    #text-area {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 50%; /* Negative space on the left */
+      height: 100%;
+      display: flex;
+      justify-content: center; /* Center text horizontally in the left half */
+      align-items: center;
+      z-index: 10;
+      padding: 40px;
+      box-sizing: border-box;
+    }
+
+    #typewriter {
+      color: #fff;
+      font-size: 2.2rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      text-align: left;
+      min-height: 100px;
+      text-shadow: 0 0 10px rgba(234, 128, 176, 0.5), 0 0 20px rgba(234, 128, 176, 0.3); /* Soft pink glow */
+      opacity: 1;
+      transition: opacity 1.5s ease-in-out; /* Smooth fade transition */
+    }
+
+    .cursor {
+      display: inline-block;
+      width: 2px;
+      height: 1.2em;
+      background-color: var(--heart-color);
+      animation: blink 0.7s infinite;
+      vertical-align: middle;
+      margin-left: 2px;
+    }
+
+    @keyframes blink {
+      0%, 100% { opacity: 0; }
+      50% { opacity: 1; }
+    }
+
+    .highlight {
+      color: #ff4d6d;
+      font-weight: 600;
+      text-shadow: 0 0 10px rgba(255, 77, 109, 0.5);
+    }
+
+    .quote-style {
+      font-size: 2.8rem;
+      color: #ff8fa3;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- Audio Element (Hidden) -->
+  <audio id="bg-music" loop preload="auto">
+    <!-- REPLACE 'music.mp3' WITH YOUR ACTUAL FILE NAME -->
+    <source src="music.mp3" type="audio/mpeg"> 
+    <source src="music.wav" type="audio/wav">
+    Your browser does not support the audio element.
+  </audio>
+
+  <!-- Intro Screen -->
+  <div id="intro">
+    <div class="envelope-container" id="envelope-container" onclick="openEnvelope()">
+      <div class="envelope">
+        <div class="fold-left"></div>
+        <div class="fold-right"></div>
+        <div class="wax-seal">H</div>
+        <div class="recipient-name">To Divine</div>
+      </div>
+    </div>
+    <div id="loading-text">Loading Surprise...</div>
+  </div>
+
+  <!-- Main Content -->
+  <div id="main-content">
+    <canvas id="pinkboard"></canvas>
+    <div id="text-area">
+      <div id="typewriter"></div>
+    </div>
+  </div>
+
+  <script>
+    // --- Preload & Network Check Logic ---
+    window.addEventListener('load', () => {
+      const audio = document.getElementById('bg-music');
+      const envelope = document.getElementById('envelope-container');
+      const statusText = document.getElementById('loading-text');
+
+      function enableInteraction() {
+        envelope.style.opacity = '1';
+        envelope.style.pointerEvents = 'all';
+        statusText.innerText = "Click to Open";
+        statusText.classList.add('ready-text');
+      }
+
+      // Check if audio is already ready (buffered enough to play)
+      if (audio.readyState >= 3) {
+        enableInteraction();
+      } else {
+        // Wait for it
+        audio.addEventListener('canplaythrough', enableInteraction);
+        // Fallback for slow networks: enable anyway after 5 seconds to avoid blocking forever
+        setTimeout(enableInteraction, 5000);
+      }
+      
+      // Force load call
+      audio.load();
+    });
+    // --- Configuration ---
+    var settings = {
+      particles: {
+        length: 10000,
+        duration: 4,
+        velocity: 80,
+        effect: -1.3,
+        size: 8,
+      },
+    };
+
+    // --- State Variables ---
+    let isAnimationRunning = false;
+    
+    // --- Helper: RequestAnimationFrame Polyfill ---
+    (function() {
+      var b = 0;
+      var c = ["ms", "moz", "webkit", "o"];
+      for (var a = 0; a < c.length && !window.requestAnimationFrame; ++a) {
+        window.requestAnimationFrame = window[c[a] + "RequestAnimationFrame"];
+        window.cancelAnimationFrame = window[c[a] + "CancelAnimationFrame"] || window[c[a] + "CancelRequestAnimationFrame"];
+      }
+      if (!window.requestAnimationFrame) {
+        window.requestAnimationFrame = function(h, e) {
+          var d = new Date().getTime();
+          var f = Math.max(0, 16 - (d - b));
+          var g = window.setTimeout(function() { h(d + f); }, f);
+          b = d + f;
+          return g;
+        };
+      }
+    })();
+
+    // --- Particle Logic ---
+    var Point = (function() {
+      function Point(x, y) { this.x = (x !== undefined) ? x : 0; this.y = (y !== undefined) ? y : 0; }
+      Point.prototype.clone = function() { return new Point(this.x, this.y); };
+      Point.prototype.length = function(length) {
+        if (length === undefined) return Math.sqrt(this.x * this.x + this.y * this.y);
+        this.normalize(); this.x *= length; this.y *= length; return this;
+      };
+      Point.prototype.normalize = function() {
+        var length = this.length(); this.x /= length; this.y /= length; return this;
+      };
+      return Point;
+    })();
+
+    var Particle = (function() {
+      function Particle() {
+        this.position = new Point(); this.velocity = new Point();
+        this.acceleration = new Point(); this.age = 0;
+      }
+      Particle.prototype.initialize = function(x, y, dx, dy) {
+        this.position.x = x; this.position.y = y;
+        this.velocity.x = dx; this.velocity.y = dy;
+        this.acceleration.x = dx * settings.particles.effect;
+        this.acceleration.y = dy * settings.particles.effect;
+        this.age = 0;
+      };
+      Particle.prototype.update = function(deltaTime) {
+        this.position.x += this.velocity.x * deltaTime;
+        this.position.y += this.velocity.y * deltaTime;
+        this.velocity.x += this.acceleration.x * deltaTime;
+        this.velocity.y += this.acceleration.y * deltaTime;
+        this.age += deltaTime;
+      };
+      Particle.prototype.draw = function(context, image) {
+        function ease(t) { return --t * t * t + 1; }
+        var size = image.width * ease(this.age / settings.particles.duration);
+        context.globalAlpha = 1 - this.age / settings.particles.duration;
+        context.drawImage(image, this.position.x - size / 2, this.position.y - size / 2, size, size);
+      };
+      return Particle;
+    })();
+
+    var ParticlePool = (function() {
+      var particles, firstActive = 0, firstFree = 0, duration = settings.particles.duration;
+      function ParticlePool(length) {
+        particles = new Array(length);
+        for (var i = 0; i < particles.length; i++) particles[i] = new Particle();
+      }
+      ParticlePool.prototype.add = function(x, y, dx, dy) {
+        particles[firstFree].initialize(x, y, dx, dy);
+        firstFree++;
+        if (firstFree == particles.length) firstFree = 0;
+        if (firstActive == firstFree) firstActive++;
+        if (firstActive == particles.length) firstActive = 0;
+      };
+      ParticlePool.prototype.update = function(deltaTime) {
+        var i;
+        if (firstActive < firstFree) {
+          for (i = firstActive; i < firstFree; i++) particles[i].update(deltaTime);
+        }
+        if (firstFree < firstActive) {
+          for (i = firstActive; i < particles.length; i++) particles[i].update(deltaTime);
+          for (i = 0; i < firstFree; i++) particles[i].update(deltaTime);
+        }
+        while (particles[firstActive].age >= duration && firstActive != firstFree) {
+          firstActive++;
+          if (firstActive == particles.length) firstActive = 0;
+        }
+      };
+      ParticlePool.prototype.draw = function(context, image) {
+        if (firstActive < firstFree) {
+          for (i = firstActive; i < firstFree; i++) particles[i].draw(context, image);
+        }
+        if (firstFree < firstActive) {
+          for (i = firstActive; i < particles.length; i++) particles[i].draw(context, image);
+          for (i = 0; i < firstFree; i++) particles[i].draw(context, image);
+        }
+      };
+      return ParticlePool;
+    })();
+
+    // --- Main Rendering Logic ---
+    (function(canvas) {
+      var context = canvas.getContext("2d"),
+        particles = new ParticlePool(settings.particles.length),
+        particleRate = settings.particles.length / settings.particles.duration,
+        time;
+
+      function pointOnHeart(t) {
+        return new Point(
+          160 * Math.pow(Math.sin(t), 3),
+          130 * Math.cos(t) - 50 * Math.cos(2 * t) - 20 * Math.cos(3 * t) - 10 * Math.cos(4 * t) + 25
+        );
+      }
+
+      var image = (function() {
+        var canvas = document.createElement("canvas"), context = canvas.getContext("2d");
+        canvas.width = settings.particles.size; canvas.height = settings.particles.size;
+        function to(t) {
+          var point = pointOnHeart(t);
+          point.x = settings.particles.size / 2 + (point.x * settings.particles.size) / 350;
+          point.y = settings.particles.size / 2 - (point.y * settings.particles.size) / 350;
+          return point;
+        }
+        context.beginPath();
+        var t = -Math.PI; var point = to(t);
+        context.moveTo(point.x, point.y);
+        while (t < Math.PI) { t += 0.01; point = to(t); context.lineTo(point.x, point.y); }
+        context.closePath(); 
+        context.fillStyle = getComputedStyle(document.documentElement).getPropertyValue('--heart-color').trim() || "#ff0000";
+        context.fill();
+        var image = new Image(); image.src = canvas.toDataURL(); return image;
+      })();
+
+      function render() {
+        requestAnimationFrame(render);
+        if(!isAnimationRunning) return; // Only render if active
+
+        var newTime = new Date().getTime() / 1000, deltaTime = newTime - (time || newTime);
+        time = newTime; context.clearRect(0, 0, canvas.width, canvas.height);
+        var amount = particleRate * deltaTime;
+
+        // Shift heart to the right side (75% of width)
+        var centerX = canvas.width * 0.75;
+        var centerY = canvas.height / 2;
+
+        for (var i = 0; i < amount; i++) {
+          var pos = pointOnHeart(Math.PI - 2 * Math.PI * Math.random());
+          var dir = pos.clone().length(settings.particles.velocity);
+          particles.add(centerX + pos.x, centerY - pos.y, dir.x, -dir.y);
+        }
+        particles.update(deltaTime);
+        particles.draw(context, image);
+      }
+
+      function onResize() {
+        canvas.width = canvas.clientWidth; canvas.height = canvas.clientHeight;
+      }
+      window.onresize = onResize;
+      
+      // Init
+      setTimeout(function() { onResize(); render(); }, 10);
+    })(document.getElementById("pinkboard"));
+
+
+    // --- Sequencing & Typewriter ---
+    const messages = [
+      { text: "Hey... Baby Girl.", delay: 50 },
+      { text: "So... I was thinking of a more creative way to tell you how much I love you.", delay: 50 },
+      { text: "Well... I tried \"Coding\" It.", delay: 80, isHTML: true },
+      { text: "I... Henry Uti... want to let you know... that I love you... with everything within me.", delay: 60, isHTML: true },
+      { text: "Even now... I can't find the proper words to use.", delay: 50 },
+      { text: "But... as Herman Hesse once said:", delay: 50 },
+      { text: "\"If I know what love is... it is because of you.\"", delay: 70, style: "quote-style" }
+    ];
+
+    const typewriterEl = document.getElementById('typewriter');
+    
+    // Define the highlights for specific messages
+    const getStyledText = (index) => {
+      if (index === 1) return `So... I was thinking of a more creative way to tell you how much I <span class="highlight">love</span> you.`;
+      if (index === 2) return `Well... I tried <span class="highlight">"Coding"</span> It.`;
+      if (index === 3) return `I... <span class="highlight">Henry Uti</span>... want to let you know... that I <span class="highlight">love</span> you... with everything within me.`;
+      if (index === 6) return `"If I know what <span class="highlight">love</span> is... it is because of you."`;
+      return null; // Default to standard text typing
+    };
+
+    async function typeWriter(text, speed, styleClass) {
+      typewriterEl.className = styleClass || ''; // Reset class
+      typewriterEl.innerHTML = '<span class="cursor"></span>'; // Start with cursor
+      
+      const cursor = typewriterEl.querySelector('.cursor');
+      
+      for (let i = 0; i < text.length; i++) {
+        const char = text.charAt(i);
+        
+        // Handle HTML tags slightly differently (skip typing them)
+        // Simple hack: if we hit a '<', find the '>', append the whole tag immediately
+        if (char === '<') {
+          let tag = '';
+          while (text.charAt(i) !== '>' && i < text.length) {
+            tag += text.charAt(i);
+            i++;
+          }
+          tag += '>';
+          cursor.insertAdjacentHTML('beforebegin', tag);
+        } else {
+          cursor.insertAdjacentText('beforebegin', char);
+          await new Promise(r => setTimeout(r, speed));
+        }
+      }
+      return new Promise(r => setTimeout(r, 2000)); // Wait 2s after finishing
+    }
+
+    async function startSequence() {
+      for (let i = 0; i < messages.length; i++) {
+        const msg = messages[i];
+        
+        // Ensure opacity is 1 before typing starts
+        typewriterEl.style.opacity = '1';
+
+        // If it's the specific HTML ones, we pass the full HTML string
+        let contentToType = getStyledText(i) || msg.text;
+
+        await typeWriter(contentToType, msg.delay, msg.style);
+        
+        // Wait a bit for the user to read the message fully
+        await new Promise(r => setTimeout(r, 2500)); 
+
+        // Smooth Fade out before next (except last one)
+        if (i < messages.length - 1) {
+          typewriterEl.style.opacity = '0';
+          // Wait for the CSS transition (1.5s) plus a small romantic pause
+          await new Promise(r => setTimeout(r, 2000));
+          
+          // Clear content while invisible
+          typewriterEl.innerHTML = '';
+        }
+      }
+    }
+
+    // --- Interaction ---
+    function openEnvelope() {
+      const intro = document.getElementById('intro');
+      const main = document.getElementById('main-content');
+      const music = document.getElementById('bg-music');
+
+      // 1. Play Music
+      music.volume = 0.5;
+      music.play().catch(e => console.log("Audio play failed (user interaction needed?):", e));
+
+      // 2. Hide Intro
+      intro.style.opacity = '0';
+      setTimeout(() => {
+        intro.style.display = 'none';
+      }, 1500);
+
+      // 3. Show Main Content & Start Animation
+      main.style.opacity = '1';
+      main.style.pointerEvents = 'auto'; // enable interaction if needed
+      isAnimationRunning = true;
+
+      // 4. Start Text Sequence after a brief delay
+      setTimeout(() => {
+        startSequence();
+      }, 1000);
+    }
+
+  </script>
+</body>
+</html>
