@@ -1,10 +1,12 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>To Divine</title>
-  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Montserrat:wght@300;600&family=Cinzel:wght@500&display=swap" rel="stylesheet">
+  <link rel="preload" as="audio" href="music.mp3">
+  <link href="https://fonts.googleapis.com/css2?family=Dancing+Script:wght@400;700&family=Montserrat:wght@300;600&family=Cinzel:wght@500&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg-color: #262626;
@@ -18,8 +20,7 @@
       height: 100vh;
       background-color: var(--bg-color);
       overflow: hidden;
-      font-family: 'Great Vibes', cursive;
-      font-style: italic;
+      font-family: 'Dancing Script', cursive;
     }
 
     /* --- INTRO / ENVELOPE STYLES --- */
@@ -191,7 +192,7 @@
       top: 60%; /* Positioned on the envelope body */
       width: 100%;
       text-align: center;
-      font-family: 'Great Vibes', cursive; /* Matching the new font */
+      font-family: 'Dancing Script', cursive; /* Matching the new font */
       font-size: 2.5rem;
       background: linear-gradient(45deg, #bf953f, #fcf6ba, #b38728, #fbf5b7, #aa771c);
       -webkit-background-clip: text;
@@ -275,13 +276,61 @@
       font-size: 2.8rem;
       color: #ff8fa3;
     }
+
+    /* --- ORIENTATION LOCK STYLES --- */
+    #orientation-lock {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #1a1a1a;
+      z-index: 9999;
+      display: none; /* Hidden by default, toggled by JS */
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      color: #fff;
+    }
+
+    #orientation-lock svg {
+      width: 80px;
+      height: 80px;
+      fill: #fff;
+      margin-bottom: 20px;
+      animation: rotate-phone 2s infinite ease-in-out;
+    }
+
+    #orientation-lock p {
+      font-family: 'Montserrat', sans-serif;
+      font-size: 1.2rem;
+      letter-spacing: 1px;
+      margin: 0;
+      padding: 0 20px;
+    }
+
+    @keyframes rotate-phone {
+      0%, 10% { transform: rotate(0deg); }
+      40%, 60% { transform: rotate(-90deg); }
+      90%, 100% { transform: rotate(0deg); }
+    }
   </style>
 </head>
 
 <body>
 
+  <!-- Orientation Lock Screen -->
+  <div id="orientation-lock">
+    <!-- Simple Phone Rotation SVG -->
+    <svg viewBox="0 0 24 24">
+      <path d="M17,1.01L7,1C5.9,1 5,1.9 5,3v18c0,1.1 0.9,2 2,2h10c1.1,0 2,-0.9 2,-2V3C19,1.9 18.1,1.01 17,1.01z M17,21H7l0,-1h10V21z M17,18H7V6h10V18z M7,4V3h10v1L7,4z"/>
+    </svg>
+    <p>Please rotate your device for the best experience.</p>
+  </div>
+
   <!-- Audio Element (Hidden) -->
-  <audio id="bg-music" loop preload="auto">
+  <audio id="bg-music" loop preload="auto" playsinline>
     <!-- REPLACE 'music.mp3' WITH YOUR ACTUAL FILE NAME -->
     <source src="music.mp3" type="audio/mpeg"> 
     <source src="music.wav" type="audio/wav">
@@ -312,6 +361,25 @@
   <script>
     // --- Preload & Network Check Logic ---
     window.addEventListener('load', () => {
+      // --- Orientation Check ---
+      const lockScreen = document.getElementById('orientation-lock');
+      
+      function checkOrientation() {
+        // If height > width, it's portrait
+        if (window.innerHeight > window.innerWidth) {
+          lockScreen.style.display = 'flex';
+        } else {
+          lockScreen.style.display = 'none';
+        }
+      }
+
+      // Check initially
+      checkOrientation();
+      
+      // Check on resize and orientation change
+      window.addEventListener('resize', checkOrientation);
+      window.addEventListener('orientationchange', checkOrientation);
+
       const audio = document.getElementById('bg-music');
       const envelope = document.getElementById('envelope-container');
       const statusText = document.getElementById('loading-text');
@@ -597,7 +665,7 @@
       const music = document.getElementById('bg-music');
 
       // 1. Play Music
-      music.volume = 0.5;
+      music.volume = 1.0;
       music.play().catch(e => console.log("Audio play failed (user interaction needed?):", e));
 
       // 2. Hide Intro
